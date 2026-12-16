@@ -1,0 +1,224 @@
+import type {
+  JupyterFrontEnd,
+  JupyterFrontEndPlugin
+} from '@jupyterlab/application';
+import { Notification } from '@jupyterlab/apputils';
+import type { ISessionContext } from '@jupyterlab/apputils';
+import { IConsoleTracker } from '@jupyterlab/console';
+import { INotebookTracker, NotebookActions } from '@jupyterlab/notebook';
+import type { Kernel } from '@jupyterlab/services';
+import { IStatusBar } from '@jupyterlab/statusbar';
+import { LabIcon } from '@jupyterlab/ui-components';
+
+import { announceCapability } from './capabilities';
+import { CurrentKernel } from './jupyterlab';
+import { ConflictsModel } from './model';
+import { ConflictsCount, ConflictsPanel } from './panel';
+import type { IConflictActions } from './panel';
+import {
+  COMM_TARGET,
+  PROTOCOL_VERSIONS,
+  parseMessage,
+  parseOpen
+} from './protocol';
+
+/** The id of the explorer, in the left area. */
+const PANEL_ID = 'r-jupyter-conflicts';
+
+/** Two arrows that meet: two packages for one name. */
+const conflictsIcon = new LabIcon({
+  name: '@r-jupyter/jupyterlab-conflicted:conflicts',
+  svgstr:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" viewBox="0 0 24 24">' +
+    '<path class="jp-icon3" fill="#616161" d="M4 4h6v2H7.4l4.6 4.6 4.6-4.6H14V4' +
+    'h6v6h-2V7.4l-5 5V20h-2v-7.6l-5-5V10H4z"/></svg>'
+});
+
+/**
+ * Kernel statuses after which the state of the kernel's previous process is
+ * gone (PROTOCOL.md, "Lifecycle").
+ */
+const ENDED: Kernel.Status[] = ['restarting', 'autorestarting', 'dead'];
+
+/**
+ * Registers the comm target on a kernel connection, and forgets the
+ * kernel's state when it restarts. JupyterLab keeps the targets of a
+ * connection across restarts, so once is enough.
+ */
+function registerTarget(
+  kernel: Kernel.IKernelConnection,
+  model: ConflictsModel
+): void {
+  kernel.statusChanged.connect((_, status) => {
+    if (ENDED.includes(status)) {
+      model.removeKernel(kernel.id);
+    }
+  });
+  kernel.disposed.connect(() => {
+    model.removeKernel(kernel.id);
+  });
+  // The callback must not throw: JupyterLab would close the comm.
+  kernel.registerCommTarget(COMM_TARGET, (comm, msg) => {
+    const result = parseOpen(msg.content.data);
+    if (!result.ok) {
+      console.warn(
+        `${COMM_TARGET}: ignored comm ${comm.commId}: ${result.reason}`
+      );
+      comm.close(
+        result.reason === 'unsupported-version'
+          ? { reason: result.reason, versions: PROTOCOL_VERSIONS }
+          : { reason: result.reason }
+      );
+      return;
+    }
+    const kernelId = kernel.id;
+    const commId = comm.commId;
+    model.open(
+      kernelId,
+      commId,
+      { send: data => void comm.send(data) },
+      result.state
+    );
+    comm.onMsg = msg => {
+      const message = parseMessage(msg.content.data);
+      if (message?.method === 'update') {
+        model.update(kernelId, commId, message.state);
+      } else if (message?.method === 'preferred') {
+        model.answered(kernelId, commId, message.name);
+      } else if (message?.method === 'error') {
+        model.answered(kernelId, commId, message.name);
+        Notification.error(message.message, { autoClose: 5000 });
+      }
+    };
+    comm.onClose = () => {
+      model.close(kernelId, commId);
+    };
+  });
+}
+
+/**
+ * Registers the comm target on each kernel the session connects to.
+ */
+function watch(
+  sessionContext: ISessionContext,
+  model: ConflictsModel,
+  registered: WeakSet<Kernel.IKernelConnection>
+): void {
+  const connect = () => {
+    const kernel = sessionContext.session?.kernel;
+    // A connection that doesn't handle comms shares the state of the one
+    // that does.
+    if (kernel && kernel.handleComms && !registered.has(kernel)) {
+      registered.add(kernel);
+      registerTarget(kernel, model);
+    }
+  };
+  sessionContext.kernelChanged.connect(connect);
+  sessionContext.disposed.connect(() => {
+    sessionContext.kernelChanged.disconnect(connect);
+  });
+  connect();
+}
+
+const plugin: JupyterFrontEndPlugin<void> = {
+  id: '@r-jupyter/jupyterlab-conflicted:plugin',
+  description:
+    'Shows the conflicts of the R package conflicted, and resolves them',
+  autoStart: true,
+  optional: [INotebookTracker, IConsoleTracker, IStatusBar],
+  activate: (
+    app: JupyterFrontEnd,
+    notebooks: INotebookTracker | null,
+    consoles: IConsoleTracker | null,
+    statusBar: IStatusBar | null
+  ) => {
+    const current = new CurrentKernel(app.shell);
+    const model = new ConflictsModel();
+    const registered = new WeakSet<Kernel.IKernelConnection>();
+
+    // The current widget, if it is a notebook on the kernel.
+    const notebookOf = (kernelId: string) => {
+      const panel = notebooks?.currentWidget;
+      return panel &&
+        panel === app.shell.currentWidget &&
+        panel.sessionContext.session?.kernel?.id === kernelId
+        ? panel
+        : null;
+    };
+
+    const actions: IConflictActions = {
+      canDeclare: () => current.id !== null && notebookOf(current.id) !== null,
+      // The declaration goes above the active cell, as the cell that failed
+      // or is about to run, and only it runs: the cells around it may have
+      // side effects.
+      declare: (kernelId, code) => {
+        const panel = notebookOf(kernelId);
+        if (!panel) {
+          return;
+        }
+        const notebook = panel.content;
+        NotebookActions.insertAbove(notebook);
+        const cell = notebook.activeCell;
+        if (!cell || cell.model.type !== 'code') {
+          return;
+        }
+        cell.model.sharedModel.setSource(code);
+        void NotebookActions.run(notebook, panel.sessionContext);
+      },
+      prefer: (kernelId, name, pkg) => {
+        try {
+          model.prefer(kernelId, name, pkg);
+        } catch (reason) {
+          Notification.error(`Could not ask the kernel: ${reason}`);
+        }
+      }
+    };
+
+    const panel = new ConflictsPanel(model, current, actions);
+    panel.id = PANEL_ID;
+    panel.title.icon = conflictsIcon;
+    panel.title.caption = 'Conflicts';
+    app.shell.add(panel, 'left', { rank: 900 });
+    // Whether the current widget is a notebook decides if a conflict can be
+    // declared in it.
+    app.shell.currentChanged?.connect(() => panel.render());
+
+    if (statusBar) {
+      const count = new ConflictsCount(model, current, () =>
+        app.shell.activateById(PANEL_ID)
+      );
+      statusBar.registerStatusItem('@r-jupyter/jupyterlab-conflicted:count', {
+        item: count,
+        align: 'left',
+        rank: 1000,
+        isActive: () => count.count > 0,
+        activeStateChanged: count.changed
+      });
+    }
+
+    // Kernels can tell that this frontend shows their conflicts.
+    announceCapability(app, COMM_TARGET, PROTOCOL_VERSIONS);
+
+    // A kernel shut down, from this page or elsewhere, takes its state.
+    const kernels = app.serviceManager.kernels;
+    kernels.runningChanged.connect((_, running) => {
+      const alive = new Set(running.map(model => model.id));
+      for (const kernelId of model.kernels()) {
+        if (!alive.has(kernelId)) {
+          model.removeKernel(kernelId);
+        }
+      }
+    });
+
+    for (const tracker of [notebooks, consoles]) {
+      tracker?.forEach(widget =>
+        watch(widget.sessionContext, model, registered)
+      );
+      tracker?.widgetAdded.connect((_, widget) =>
+        watch(widget.sessionContext, model, registered)
+      );
+    }
+  }
+};
+
+export default plugin;
