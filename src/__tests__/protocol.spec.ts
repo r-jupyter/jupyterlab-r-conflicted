@@ -1,4 +1,9 @@
-import { parseMessage, parseOpen, preferRequest } from '../protocol';
+import {
+  parseAmbiguity,
+  parseMessage,
+  parseOpen,
+  preferRequest
+} from '../protocol';
 
 const filter = {
   name: 'filter',
@@ -13,13 +18,28 @@ describe('parseOpen', () => {
   it('reads a state', () => {
     expect(
       parseOpen({ version: 1, active: true, conflicts: [filter] })
-    ).toEqual({ ok: true, state: { active: true, conflicts: [filter] } });
+    ).toEqual({
+      ok: true,
+      state: { active: true, attach: null, conflicts: [filter] }
+    });
   });
 
-  it('reads an inactive state as one without conflicts', () => {
+  it('reads conflicts before conflicted is attached, and how to attach it', () => {
     expect(
-      parseOpen({ version: 1, active: false, conflicts: [filter] })
-    ).toEqual({ ok: true, state: { active: false, conflicts: [] } });
+      parseOpen({
+        version: 1,
+        active: false,
+        attach: 'library(conflicted)',
+        conflicts: [filter]
+      })
+    ).toEqual({
+      ok: true,
+      state: {
+        active: false,
+        attach: 'library(conflicted)',
+        conflicts: [filter]
+      }
+    });
   });
 
   it('ignores fields it does not know', () => {
@@ -31,7 +51,7 @@ describe('parseOpen', () => {
     });
     expect(result).toEqual({
       ok: true,
-      state: { active: true, conflicts: [filter] }
+      state: { active: true, attach: null, conflicts: [filter] }
     });
   });
 
@@ -76,7 +96,10 @@ describe('parseMessage', () => {
   it('reads updates', () => {
     expect(
       parseMessage({ method: 'update', active: true, conflicts: [] })
-    ).toEqual({ method: 'update', state: { active: true, conflicts: [] } });
+    ).toEqual({
+      method: 'update',
+      state: { active: true, attach: null, conflicts: [] }
+    });
   });
 
   it('reads answers', () => {
@@ -113,5 +136,28 @@ describe('preferRequest', () => {
       name: 'filter',
       package: 'dplyr'
     });
+  });
+});
+
+describe('parseAmbiguity', () => {
+  it('reads the choice, with the titles of the help pages', () => {
+    expect(
+      parseAmbiguity({ version: 1, ...filter, titles: ['Keep rows', ''] })
+    ).toEqual({ ...filter, titles: ['Keep rows', ''] });
+  });
+
+  it('accepts a choice without titles', () => {
+    expect(parseAmbiguity({ version: 1, ...filter })?.titles).toEqual(['', '']);
+  });
+
+  it('refuses what it cannot show', () => {
+    for (const data of [
+      null,
+      { ...filter },
+      { version: 2, ...filter },
+      { version: 1, name: 'filter', packages: ['dplyr'] }
+    ]) {
+      expect(parseAmbiguity(data)).toBeNull();
+    }
   });
 });

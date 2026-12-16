@@ -74,3 +74,83 @@
   padding: 0 5px;
   cursor: pointer;
 }
+
+.jp-r-ConflictsPanel-attach {
+  margin: 0 0 8px;
+}
+
+.jp-r-Conflict-mask {
+  color: var(--jp-ui-font-color2);
+  margin-top: 4px;
+}
+
+/*
+    The choice R displays when a cell fails on an ambiguous function. It
+    hides the error that follows it, in the same output area.
+*/
+
+.jp-OutputArea.jp-r-mod-hidesError
+  > .jp-OutputArea-child:has(.jp-r-AmbiguityCard)
+  + .jp-OutputArea-child {
+  display: none;
+}
+
+.jp-r-AmbiguityCard {
+  border: var(--jp-border-width) solid var(--jp-warn-color1);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 4px 0;
+  max-width: 44em;
+  color: var(--jp-ui-font-color1);
+  font-family: var(--jp-ui-font-family);
+  font-size: var(--jp-ui-font-size1);
+}
+
+.jp-r-AmbiguityCard-title {
+  font-weight: 600;
+  font-size: var(--jp-ui-font-size2);
+  margin-bottom: 4px;
+}
+
+.jp-r-AmbiguityCard-name,
+.jp-r-AmbiguityCard-qualified {
+  font-family: var(--jp-code-font-family);
+}
+
+.jp-r-AmbiguityCard-text {
+  margin: 4px 0 8px;
+}
+
+.jp-r-AmbiguityCard-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: var(--jp-border-width) solid var(--jp-border-color2);
+}
+
+.jp-r-AmbiguityCard-description,
+.jp-r-AmbiguityCard-note {
+  color: var(--jp-ui-font-color2);
+}
+
+.jp-r-AmbiguityCard-actions,
+.jp-r-AmbiguityCard-resolved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-r-AmbiguityCard-resolved {
+  justify-content: space-between;
+}
+
+.jp-r-AmbiguityCard-toggle {
+  background: none;
+  border: none;
+  color: var(--jp-content-link-color);
+  cursor: pointer;
+  font-size: var(--jp-ui-font-size0);
+  padding: 4px 0 0;
+}

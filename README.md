@@ -23,21 +23,34 @@ You need both:
 
 - **The conflict explorer**, in the left area: each function that several
   attached packages export, and its packages. It shows them as soon as
-  `library(conflicted)` runs, before any error.
+  `library(conflicted)` runs, before any error. Before that, it shows what
+  masks what, in place of `library()`'s text, and offers to attach
+  conflicted.
 - **The number of conflicts** in the status bar, while there are some. A
   click opens the explorer.
+- **The choice, in place of the error**, when a cell fails on an ambiguous
+  function: the packages, with the titles of their help pages, and how to
+  choose. The error is still in the notebook, hidden until asked for. Once
+  the function is no longer ambiguous, a button runs the cell again: it
+  never runs on its own.
 
-Both follow the kernel of the current notebook or console, as it runs
-cells, restarts, or changes.
+Both the explorer and the count follow the kernel of the current notebook or
+console, as it runs cells, restarts, or changes.
+
+![The choice in place of the error, for filter() from dplyr or
+stats](docs/choice.png)
 
 ## Choosing a package
 
-- **Declare** writes the preference in the notebook, as
+In the explorer and in the choice:
+
+- **Declare**, or **Use dplyr**, writes the preference in the notebook, as
   `conflicted::conflicts_prefer(dplyr::filter)`, in a new cell above the
-  active one, and runs that cell only. The notebook keeps the choice, and
-  runs again from the top. Only in a notebook.
-- **Session** asks the kernel to prefer it, until it restarts, without
-  changing the notebook.
+  active one, or above the cell that failed, and runs that cell only. The
+  notebook keeps the choice, and runs again from the top. Only in a
+  notebook.
+- **Session**, or **Session only**, asks the kernel to prefer it, until it
+  restarts, without changing the notebook.
 
 The extension has no rules of its own: the kernel says what the conflicts
 are, and the code that declares a preference. It speaks the protocol of

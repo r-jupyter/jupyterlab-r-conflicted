@@ -6,16 +6,22 @@ import { Notification } from '@jupyterlab/apputils';
 import type { ISessionContext } from '@jupyterlab/apputils';
 import { IConsoleTracker } from '@jupyterlab/console';
 import { INotebookTracker, NotebookActions } from '@jupyterlab/notebook';
+import type { NotebookPanel } from '@jupyterlab/notebook';
+import type { Cell } from '@jupyterlab/cells';
+import { IRenderMimeRegistry } from '@jupyterlab/rendermime';
 import type { Kernel } from '@jupyterlab/services';
 import { IStatusBar } from '@jupyterlab/statusbar';
 import { LabIcon } from '@jupyterlab/ui-components';
 
+import { AmbiguityCard } from './ambiguity';
+import type { IOutputPlace } from './ambiguity';
 import { announceCapability } from './capabilities';
 import { CurrentKernel } from './jupyterlab';
 import { ConflictsModel } from './model';
 import { ConflictsCount, ConflictsPanel } from './panel';
 import type { IConflictActions } from './panel';
 import {
+  AMBIGUITY_MIME,
   COMM_TARGET,
   PROTOCOL_VERSIONS,
   parseMessage,
@@ -125,12 +131,18 @@ const plugin: JupyterFrontEndPlugin<void> = {
   description:
     'Shows the conflicts of the R package conflicted, and resolves them',
   autoStart: true,
-  optional: [INotebookTracker, IConsoleTracker, IStatusBar],
+  optional: [
+    INotebookTracker,
+    IConsoleTracker,
+    IStatusBar,
+    IRenderMimeRegistry
+  ],
   activate: (
     app: JupyterFrontEnd,
     notebooks: INotebookTracker | null,
     consoles: IConsoleTracker | null,
-    statusBar: IStatusBar | null
+    statusBar: IStatusBar | null,
+    rendermime: IRenderMimeRegistry | null
   ) => {
     const current = new CurrentKernel(app.shell);
     const model = new ConflictsModel();
@@ -195,6 +207,54 @@ const plugin: JupyterFrontEndPlugin<void> = {
         activeStateChanged: count.changed
       });
     }
+
+    // The choice R displays in a cell's output when a function is
+    // ambiguous: it finds its cell when it is clicked.
+    const locate = (node: HTMLElement): IOutputPlace | null => {
+      let found: { panel: NotebookPanel; cell: Cell } | null = null;
+      notebooks?.forEach(panel => {
+        const cell = panel.content.widgets.find(c => c.node.contains(node));
+        if (!found && cell) {
+          found = { panel, cell };
+        }
+      });
+      if (found === null) {
+        return null;
+      }
+      const { panel, cell } = found as { panel: NotebookPanel; cell: Cell };
+      const notebook = panel.content;
+      // Makes `cell` the only selected cell, so that running runs it alone.
+      const select = () => {
+        notebook.deselectAll();
+        notebook.activeCellIndex = notebook.widgets.indexOf(cell);
+      };
+      return {
+        kernelId: panel.sessionContext.session?.kernel?.id ?? null,
+        declareAbove: code => {
+          select();
+          NotebookActions.insertAbove(notebook);
+          const inserted = notebook.activeCell;
+          if (!inserted || inserted.model.type !== 'code') {
+            return;
+          }
+          inserted.model.sharedModel.setSource(code);
+          void NotebookActions.run(notebook, panel.sessionContext);
+        },
+        rerun: () => {
+          select();
+          void NotebookActions.run(notebook, panel.sessionContext);
+        }
+      };
+    };
+    rendermime?.addFactory(
+      {
+        safe: true,
+        mimeTypes: [AMBIGUITY_MIME],
+        defaultRank: 50,
+        createRenderer: () => new AmbiguityCard(model, locate)
+      },
+      50
+    );
 
     // Kernels can tell that this frontend shows their conflicts.
     announceCapability(app, COMM_TARGET, PROTOCOL_VERSIONS);

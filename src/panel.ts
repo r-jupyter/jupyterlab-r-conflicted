@@ -99,12 +99,7 @@ export class ConflictsPanel extends Widget {
     }
     const { state, pending } = conflicts;
     if (!state.active) {
-      node.appendChild(
-        this._message(
-          'conflicted is not attached. Once it is, with ' +
-            'library(conflicted), its conflicts show here.'
-        )
-      );
+      this._renderMasks(kernelId, state.conflicts, state.attach);
       return;
     }
     if (state.conflicts.length === 0) {
@@ -123,6 +118,57 @@ export class ConflictsPanel extends Widget {
       list.appendChild(
         this._conflict(kernelId, conflict, pending.has(conflict.name))
       );
+    }
+    node.appendChild(list);
+  }
+
+  /**
+   * Before conflicted is attached: what masks what, and how to make
+   * conflicts errors.
+   */
+  private _renderMasks(
+    kernelId: string,
+    conflicts: IConflict[],
+    attach: string | null
+  ): void {
+    const node = this.node;
+    node.appendChild(
+      this._message(
+        conflicts.length === 0
+          ? 'conflicted is not attached. Once it is, ambiguous functions ' +
+              'are errors, and you choose here.'
+          : 'conflicted is not attached: R uses the first package, which ' +
+              'masks the others. Once it is, these are errors, and you ' +
+              'choose here.'
+      )
+    );
+    if (attach !== null) {
+      const row = element('div', 'jp-r-ConflictsPanel-attach');
+      row.appendChild(
+        button(
+          'jp-mod-styled jp-mod-accept jp-r-ConflictsPanel-attachButton',
+          'Use conflicted',
+          `Add ${attach} to the notebook, above the active cell, and run it`,
+          !this._actions.canDeclare(),
+          () => this._actions.declare(kernelId, attach)
+        )
+      );
+      node.appendChild(row);
+    }
+    const list = element('ul', 'jp-r-ConflictsPanel-list');
+    for (const conflict of conflicts) {
+      const item = element('li', 'jp-r-Conflict jp-mod-masked');
+      item.dataset.name = conflict.name;
+      item.appendChild(element('code', 'jp-r-Conflict-name', conflict.name));
+      const [winner, ...masked] = conflict.packages;
+      item.appendChild(
+        element(
+          'div',
+          'jp-r-Conflict-mask',
+          `${winner} masks ${masked.join(', ')}`
+        )
+      );
+      list.appendChild(item);
     }
     node.appendChild(list);
   }
@@ -211,7 +257,8 @@ export class ConflictsCount extends Widget {
 
   /** The number of conflicts of the current kernel. */
   get count(): number {
-    return this._model.get(this._current.id)?.state.conflicts.length ?? 0;
+    const state = this._model.get(this._current.id)?.state;
+    return state?.active ? state.conflicts.length : 0;
   }
 
   /** Emitted when the count may have changed, and with it whether it shows. */

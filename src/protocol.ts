@@ -25,9 +25,24 @@ export interface IConflict {
 
 /** What the kernel says of its conflicts. */
 export interface IConflictsState {
-  /** Whether conflicted is in use: until then, there are no conflicts. */
+  /**
+   * Whether conflicted is in use. Until then, conflicts don't error: the
+   * first package masks the others.
+   */
   active: boolean;
+  /** The code that attaches conflicted, or null when the kernel didn't say. */
+  attach: string | null;
   conflicts: IConflict[];
+}
+
+/** The MIME type of the choice R displays when a function is ambiguous. */
+export const AMBIGUITY_MIME =
+  'application/vnd.r-jupyter.conflicted.ambiguity+json';
+
+/** The choice R displays when a cell fails on an ambiguous function. */
+export interface IAmbiguity extends IConflict {
+  /** For each package, the title of the function's help page, or ''. */
+  titles: string[];
 }
 
 /** What to do with the data of a comm_open. */
@@ -81,7 +96,9 @@ function parseState(data: Record<string, unknown>): IConflictsState | null {
     }
     parsed.push(result);
   }
-  return { active, conflicts: active ? parsed : [] };
+  const attach =
+    typeof data.attach === 'string' && data.attach !== '' ? data.attach : null;
+  return { active, attach, conflicts: parsed };
 }
 
 /**
@@ -130,6 +147,22 @@ export function parseMessage(data: unknown): CommMessage | null {
     default:
       return null;
   }
+}
+
+/** Reads the choice R displays, or returns null if it can't be shown. */
+export function parseAmbiguity(data: unknown): IAmbiguity | null {
+  if (!isRecord(data) || !PROTOCOL_VERSIONS.includes(data.version as number)) {
+    return null;
+  }
+  const conflict = parseConflict(data);
+  if (conflict === null || conflict.packages.length < 2) {
+    return null;
+  }
+  const titles = conflict.packages.map((_, i) => {
+    const title = Array.isArray(data.titles) ? data.titles[i] : undefined;
+    return typeof title === 'string' ? title : '';
+  });
+  return { ...conflict, titles };
 }
 
 /** The request to prefer `pkg`'s `name`, for the rest of the session. */

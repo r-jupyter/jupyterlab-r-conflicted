@@ -1387,7 +1387,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/cells@npm:^4.7.0":
+"@jupyterlab/cells@npm:^4.0.0, @jupyterlab/cells@npm:^4.7.0":
   version: 4.7.0
   resolution: "@jupyterlab/cells@npm:4.7.0"
   dependencies:
@@ -1776,7 +1776,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/rendermime-interfaces@npm:^3.15.0":
+"@jupyterlab/rendermime-interfaces@npm:^3.0.0, @jupyterlab/rendermime-interfaces@npm:^3.15.0":
   version: 3.15.0
   resolution: "@jupyterlab/rendermime-interfaces@npm:3.15.0"
   dependencies:
@@ -1786,7 +1786,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/rendermime@npm:^4.7.0":
+"@jupyterlab/rendermime@npm:^4.0.0, @jupyterlab/rendermime@npm:^4.7.0":
   version: 4.7.0
   resolution: "@jupyterlab/rendermime@npm:4.7.0"
   dependencies:
@@ -2491,8 +2491,11 @@ __metadata:
     "@jupyter/eslint-plugin": ^1.4.0
     "@jupyterlab/application": ^4.0.0
     "@jupyterlab/apputils": ^4.0.0
+    "@jupyterlab/cells": ^4.0.0
     "@jupyterlab/console": ^4.0.0
     "@jupyterlab/notebook": ^4.0.0
+    "@jupyterlab/rendermime": ^4.0.0
+    "@jupyterlab/rendermime-interfaces": ^3.0.0
     "@jupyterlab/services": ^7.0.0
     "@jupyterlab/statusbar": ^4.0.0
     "@jupyterlab/testutils": ^4.0.0

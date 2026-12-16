@@ -18,6 +18,8 @@ through jupyterlab-r-statusbar.
 - `src/model.ts`: the state of each kernel, from its latest comm, and the
   requests waiting for the kernel's answer.
 - `src/panel.ts`: the explorer, and the count in the status bar.
+- `src/ambiguity.ts`: the choice R displays in a cell's output when a
+  function is ambiguous, which hides the error after it.
 - `src/jupyterlab.ts`: the kernel of the current widget, whose conflicts
   show.
 - `src/capabilities.ts`: tells kernels that the frontend shows conflicts,

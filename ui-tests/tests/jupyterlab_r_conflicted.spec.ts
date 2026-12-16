@@ -42,7 +42,19 @@ const CODE: Record<string, Record<Step, string>> = {
       'active = True',
       'comm.send({"method": "update", **state()})'
     ].join('\n'),
-    call: 'print(11 if "filter" not in conflicts else "ambiguous")'
+    call: [
+      'if "filter" in conflicts:',
+      '    from IPython.display import display',
+      '    display({"text/plain": "filter() is ambiguous",',
+      '        "application/vnd.r-jupyter.conflicted.ambiguity+json": {',
+      '            "version": 1, "name": "filter", "packages": ["dplyr", "stats"],',
+      '            "titles": ["Keep rows", "Linear filtering"],',
+      '            "declarations": ["prefer(\'filter\', \'dplyr\')",',
+      "                             \"prefer('filter', 'stats')\"]}},",
+      '        raw=True)',
+      '    raise NameError("filter is ambiguous")',
+      'print(11)'
+    ].join('\n')
   },
   xr: {
     setup: [
@@ -181,14 +193,22 @@ test('explore conflicts, resolve them, and start again after a restart', async (
   await expect(conflict(page, 'lag')).toBeVisible();
   await expect(count(page)).toHaveText('2 conflicts');
 
-  // Preferred for the session, from the explorer: the call then works.
-  await choice(page, 'filter', 'dplyr', 'prefer').click();
+  // The ambiguous call: the choice in place of the error, for the session
+  // here, then the cell runs again, on a click.
+  const call = await run(page, 'call');
+  const card = cells(page).nth(call).locator('.jp-r-AmbiguityCard');
+  await expect(card).toBeVisible();
+  await card
+    .locator('[data-package="dplyr"] .jp-r-AmbiguityCard-prefer')
+    .click();
   await expect(conflict(page, 'filter')).toHaveCount(0);
   await expect(count(page)).toHaveText('1 conflict');
-  const call = await run(page, 'call');
+  await card.locator('.jp-r-AmbiguityCard-rerun').click();
   await expect(cells(page).nth(call).locator('.jp-OutputArea')).toContainText(
-    '11'
+    '11',
+    { timeout: 30000 }
   );
+  await expect(card).toHaveCount(0);
 
   // Declared in the notebook: a cell above the active one, which runs.
   const before = (await sources(page)).length;
