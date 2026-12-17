@@ -15,7 +15,7 @@ r           r-jupyter/jupyter.errors                    2f264da11583e7245c37cc0c
 r           r-jupyter/jupyter.notifications             ce986f26862f048881968e34cab1b1c3e0983933
 r           r-jupyter/jupyter.statusbar                 eecd75f3997fa1a8cc6fcef39e6172d9d84ace62
 r           r-jupyter/jupyter                           8072cdbe39c54f76ad83aa1d10a6e8f552584ea1
-r           r-jupyter/jupyter.conflicted                d056ebd4275e0bf51e24801ea554c05533596b4c
+r           r-jupyter/jupyter.conflicted                3b00f1301e0402af8ef51a10865a46e04b4e5181
 extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
 extension   r-jupyter/jupyterlab-r-errors               6978e7b43838073c53196745b58e19c72987a77b
 extension   r-jupyter/jupyterlab-r-notifications        66cfd3d89c682f0df0889fc9024dcb174e3f79e0
