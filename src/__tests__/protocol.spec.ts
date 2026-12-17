@@ -20,7 +20,7 @@ describe('parseOpen', () => {
       parseOpen({ version: 1, active: true, conflicts: [filter] })
     ).toEqual({
       ok: true,
-      state: { active: true, attach: null, conflicts: [filter] }
+      state: { active: true, attach: null, conflicts: [filter], resolved: [] }
     });
   });
 
@@ -37,8 +37,23 @@ describe('parseOpen', () => {
       state: {
         active: false,
         attach: 'library(conflicted)',
-        conflicts: [filter]
+        conflicts: [filter],
+        resolved: []
       }
+    });
+  });
+
+  it('reads resolved conflicts, and ignores invalid ones', () => {
+    const lag = { name: 'lag', package: 'dplyr', others: ['stats'] };
+    const result = parseOpen({
+      version: 1,
+      active: true,
+      conflicts: [],
+      resolved: [lag, { name: 'select' }, 'filter']
+    });
+    expect(result).toEqual({
+      ok: true,
+      state: { active: true, attach: null, conflicts: [], resolved: [lag] }
     });
   });
 
@@ -51,7 +66,7 @@ describe('parseOpen', () => {
     });
     expect(result).toEqual({
       ok: true,
-      state: { active: true, attach: null, conflicts: [filter] }
+      state: { active: true, attach: null, conflicts: [filter], resolved: [] }
     });
   });
 
@@ -98,7 +113,7 @@ describe('parseMessage', () => {
       parseMessage({ method: 'update', active: true, conflicts: [] })
     ).toEqual({
       method: 'update',
-      state: { active: true, attach: null, conflicts: [] }
+      state: { active: true, attach: null, conflicts: [], resolved: [] }
     });
   });
 

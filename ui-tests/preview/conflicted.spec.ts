@@ -8,6 +8,7 @@ import {
   count,
   openNotebook,
   panel,
+  resolved,
   run,
   showPanel,
   toast
@@ -82,4 +83,17 @@ test('the example notebook', async ({ page, tmpPath }) => {
     .click();
   await expect(conflict(page, 'select')).toHaveCount(0, { timeout: 30000 });
   await expect(count(page)).toHaveText('1 conflict');
+  await expect(resolved(page, 'filter')).toHaveText('dplyr::filternot stats');
+  await expect(resolved(page, 'select')).toHaveText('MASS::selectnot dplyr');
+
+  // Declare, in the explorer: after library(conflicted).
+  await conflict(page, 'lag')
+    .locator('[data-package="dplyr"] .jp-r-Conflict-declare')
+    .click();
+  await expect(resolved(page, 'lag')).toBeVisible({ timeout: 30000 });
+  await expect(panel(page)).toContainText('No conflicts left.');
+  await expect(count(page)).toBeHidden();
+  expect(
+    await cellIndex(page, 'conflicted::conflicts_prefer(dplyr::lag)')
+  ).toBe((await cellIndex(page, 'library(conflicted)')) + 1);
 });

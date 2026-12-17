@@ -19,14 +19,17 @@ const CODE: Record<string, Record<Step, string>> = {
       'from comm import create_comm',
       'conflicts = {"filter": ["dplyr", "stats"], "lag": ["dplyr", "stats"]}',
       'active = False',
+      'resolved = []',
       'def state():',
       '    shown = conflicts if active else {}',
-      '    return {"active": active, "conflicts": [',
+      '    return {"active": active, "attach": "active = True",',
+      '            "resolved": resolved, "conflicts": [',
       '        {"name": n, "packages": p,',
       '         "declarations": [f"prefer({n!r}, {q!r})" for q in p]}',
       '        for n, p in sorted(shown.items())]}',
       'def prefer(name, package):',
-      '    conflicts.pop(name, None)',
+      '    others = [p for p in conflicts.pop(name, []) if p != package]',
+      '    resolved.append({"name": name, "package": package, "others": others})',
       '    comm.send({"method": "update", **state()})',
       'def on_msg(msg):',
       '    data = msg["content"]["data"]',
@@ -188,7 +191,7 @@ test('explore conflicts, resolve them, and start again after a restart', async (
   await expect(count(page)).toBeHidden();
 
   // Attached: the conflicts show before any error.
-  await run(page, 'attach');
+  const attach = await run(page, 'attach');
   await expect(conflict(page, 'filter')).toBeVisible();
   await expect(conflict(page, 'lag')).toBeVisible();
   await expect(count(page)).toHaveText('2 conflicts');
@@ -210,18 +213,26 @@ test('explore conflicts, resolve them, and start again after a restart', async (
   );
   await expect(card).toHaveCount(0);
 
-  // Declared in the notebook: a cell above the active one, which runs.
+  const resolved = panel(page).locator('.jp-r-Resolved');
+  await expect(resolved).toHaveText(['dplyr::filternot stats']);
+
+  // Declared in the notebook: a cell after the one that attaches
+  // conflicted, which runs. The active cell stays the same.
   const before = (await sources(page)).length;
   await choice(page, 'lag', 'stats', 'declare').click();
   await expect(cells(page)).toHaveCount(before + 1);
   await expect(conflict(page, 'lag')).toHaveCount(0, { timeout: 30000 });
-  await expect(panel(page)).toContainText('No conflicts.');
+  await expect(panel(page)).toContainText('No conflicts left.');
+  await expect(resolved).toHaveCount(2);
+  await expect(
+    panel(page).locator('.jp-r-Resolved[data-name="lag"]')
+  ).toHaveText('stats::lagnot dplyr');
   await expect(count(page)).toBeHidden();
-  const declared = (await sources(page))[call];
+  const declared = (await sources(page))[attach + 1];
   expect(declared).toMatch(/lag/);
   expect(declared).toMatch(/stats/);
 
-  // A restart forgets the kernel's state, here "No conflicts.": the new
+  // A restart forgets the kernel's state, here "No conflicts left.": the new
   // process sends its own once it loads jupyter.conflicted, as at the
   // start. Cells aren't run after the restart: in JupyterLab 4.7, the
   // connection of a restarted kernel sometimes stays "starting" in these

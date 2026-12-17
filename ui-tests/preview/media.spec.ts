@@ -10,6 +10,7 @@ import {
   conflict,
   count,
   openNotebook,
+  resolved,
   run,
   showPanel,
   toast
@@ -115,5 +116,20 @@ for (const [mode, theme] of Object.entries(THEMES)) {
       node.scrollIntoView({ block: 'start' })
     );
     await screenshot('choice');
+
+    // What is resolved: filter() from the choice, lag() from the explorer.
+    await call
+      .locator('[data-package="dplyr"] .jp-r-AmbiguityCard-declare')
+      .click();
+    await expect(resolved(page, 'filter')).toBeVisible({ timeout: 30000 });
+    await conflict(page, 'lag')
+      .locator('[data-package="dplyr"] .jp-r-Conflict-declare')
+      .click();
+    await expect(resolved(page, 'lag')).toBeVisible({ timeout: 30000 });
+    await clearToasts(page);
+    await cell(page, await cellIndex(page, '## Conflicts')).evaluate(node =>
+      node.scrollIntoView({ block: 'start' })
+    );
+    await screenshot('resolved');
   });
 }

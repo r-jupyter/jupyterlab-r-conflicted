@@ -89,6 +89,10 @@ export async function showPanel(page: IJupyterLabPageFixture): Promise<void> {
 export const conflict = (page: IJupyterLabPageFixture, name: string) =>
   panel(page).locator(`.jp-r-Conflict[data-name="${name}"]`);
 
+/** A resolved conflict, in the explorer. */
+export const resolved = (page: IJupyterLabPageFixture, name: string) =>
+  panel(page).locator(`.jp-r-Resolved[data-name="${name}"]`);
+
 /** The number of conflicts, in the status bar. */
 export const count = (page: IJupyterLabPageFixture) =>
   page.locator('.jp-StatusBar-Widget .jp-r-ConflictsCount');
