@@ -1,0 +1,23 @@
+# What the preview installs around the extension, in this order, and at
+# which commit. The extension itself is this checkout.
+#
+# jupyter.conflicted isn't one of the packages that library(jupyter)
+# attaches: the preview installs those, with their extensions, so that the
+# notebook starts as a user's would, with library(jupyter) and
+# library(jupyter.conflicted).
+#
+# Pins are commits of main branches, moved on purpose once the preview
+# passes with them. Until r-jupyter/jupyter.conflicted#1 is merged,
+# jupyter.conflicted is the tip of its branch.
+#
+# kind      repository                                  commit
+kernel      jupyter-xeus/xeus-r                         408ab33be0f51ee941be85cf6cfbe7049b09fc6a
+r           r-jupyter/hera                              49055273ed41ea020e3f0f48ba59c291af709abc
+r           r-jupyter/jupyter.notifications             ce986f26862f048881968e34cab1b1c3e0983933
+r           r-jupyter/jupyter.statusbar                 eecd75f3997fa1a8cc6fcef39e6172d9d84ace62
+r           r-jupyter/jupyter                           ed15764339bd9e1708b49f745b29ed77741407c3
+r           r-jupyter/jupyter.conflicted                b2cfb8cc3252a643e01dcd3a596af26c86ff6b17
+extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
+extension   r-jupyter/jupyterlab-r-errors               9fcdcb91670ab4b4065e2fbeaed79e9fa9ac732a
+extension   r-jupyter/jupyterlab-r-notifications        66cfd3d89c682f0df0889fc9024dcb174e3f79e0
+extension   r-jupyter/jupyterlab-r-statusbar            572f43b1da59fe07822b9077a34aa9e388ae694a

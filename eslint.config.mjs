@@ -14,6 +14,8 @@ export default defineConfig([
       '**/*.js',
       '**/*.d.ts',
       '.venv',
+      '.pixi',
+      '.preview',
       'tests',
       '**/__tests__',
       'ui-tests'

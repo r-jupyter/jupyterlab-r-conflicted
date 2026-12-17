@@ -1,4 +1,10 @@
 # The tools to build, test and try the extension: pixi run <task>.
+#
+# The preview environment runs the extension with R: it builds the xeus-r
+# kernel, installs the r-jupyter R packages and JupyterLab extensions of
+# preview/pins.txt, jupyter.conflicted among them, and the extension from
+# this checkout, to try examples/conflicted.ipynb, test it with Playwright,
+# and take the README's screenshots.
 [workspace]
 name = "jupyterlab-r-conflicted"
 channels = ["conda-forge"]
@@ -26,3 +32,55 @@ lab = { cmd = "jupyter lab", depends-on = ["develop"] }
 # The Playwright tests of ui-tests/, with the Python kernel. Another kernel:
 # CONFLICTED_KERNEL=xr pixi run ui-test
 ui-test = { cmd = "jlpm install && jlpm playwright install chromium --only-shell && jlpm playwright test", cwd = "ui-tests", depends-on = ["develop"] }
+
+[feature.preview]
+# xeus-r doesn't build on Windows from here yet.
+platforms = ["linux-64", "osx-64", "osx-arm64"]
+
+[feature.preview.dependencies]
+# Building xeus-r.
+cmake = "*"
+ninja = "*"
+make = "*"
+cxx-compiler = "*"
+xeus = ">=7.0.0"
+xeus-zmq = ">=5.0.0,<6"
+nlohmann_json = "*"
+r-cpp11 = "*"
+# R, and the packages that xeus-r and the R packages of preview/pins.txt
+# import.
+r-base = ">=4.5"
+r-cli = "*"
+r-conflicted = ">=1.2.0"
+r-jsonlite = "*"
+r-r6 = "*"
+r-rlang = "*"
+r-withr = "*"
+# What the example notebook attaches, and conflicts with each other.
+r-dplyr = "*"
+r-mass = "*"
+# JupyterLab, and building the extensions.
+jupyterlab = ">=4.7,<5"
+hatchling = "*"
+hatch-jupyter-builder = "*"
+hatch-nodejs-version = "*"
+# Fetching the sources of preview/pins.txt.
+curl = "*"
+
+[feature.preview.activation.env]
+# Keep the preview apart from your own Jupyter and R setup: its settings,
+# kernels and extensions, and your R library and profile.
+JUPYTER_CONFIG_DIR = "$PIXI_PROJECT_ROOT/.preview/jupyter/config"
+JUPYTER_DATA_DIR = "$PIXI_PROJECT_ROOT/.preview/jupyter/data"
+R_LIBS_USER = "$CONDA_PREFIX/lib/R/library"
+R_ENVIRON_USER = "/dev/null"
+R_PROFILE_USER = "/dev/null"
+
+[feature.preview.tasks]
+preview-setup = { cmd = "bash preview/setup.sh", description = "Build xeus-r, install the R packages and extensions of preview/pins.txt, and the extension from this checkout" }
+preview = { cmd = "jupyter lab examples/conflicted.ipynb", depends-on = ["preview-setup"], description = "Open the example notebook in JupyterLab, with R" }
+preview-test = { cmd = "bash preview/test.sh", depends-on = ["preview-setup"], description = "Run the example notebook in JupyterLab, with Playwright" }
+media = { cmd = "bash preview/test.sh --grep @media", depends-on = ["preview-setup"], description = "Take the README's screenshots, in docs/" }
+
+[environments]
+preview = { features = ["preview"], no-default-feature = false }
