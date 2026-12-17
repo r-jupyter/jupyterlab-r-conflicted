@@ -23,6 +23,15 @@ export interface IConflict {
   declarations: (string | null)[];
 }
 
+/** A conflict that a preference resolved. */
+export interface IResolved {
+  name: string;
+  /** The package whose function R uses. */
+  package: string;
+  /** The other packages that have it. */
+  others: string[];
+}
+
 /** What the kernel says of its conflicts. */
 export interface IConflictsState {
   /**
@@ -33,6 +42,8 @@ export interface IConflictsState {
   /** The code that attaches conflicted, or null when the kernel didn't say. */
   attach: string | null;
   conflicts: IConflict[];
+  /** Empty when the kernel doesn't send them. */
+  resolved: IResolved[];
 }
 
 /** The MIME type of the choice R displays when a function is ambiguous. */
@@ -82,6 +93,25 @@ function parseConflict(value: unknown): IConflict | null {
   };
 }
 
+/** Reads the resolved conflicts: optional, those that are invalid ignored. */
+function parseResolved(value: unknown): IResolved[] {
+  const resolved: IResolved[] = [];
+  for (const item of Array.isArray(value) ? value : []) {
+    if (
+      isRecord(item) &&
+      typeof item.name === 'string' &&
+      typeof item.package === 'string'
+    ) {
+      resolved.push({
+        name: item.name,
+        package: item.package,
+        others: isStringArray(item.others) ? item.others : []
+      });
+    }
+  }
+  return resolved;
+}
+
 /** Reads a state, or returns null if it isn't one. */
 function parseState(data: Record<string, unknown>): IConflictsState | null {
   const { active, conflicts } = data;
@@ -98,7 +128,12 @@ function parseState(data: Record<string, unknown>): IConflictsState | null {
   }
   const attach =
     typeof data.attach === 'string' && data.attach !== '' ? data.attach : null;
-  return { active, attach, conflicts: parsed };
+  return {
+    active,
+    attach,
+    conflicts: parsed,
+    resolved: parseResolved(data.resolved)
+  };
 }
 
 /**

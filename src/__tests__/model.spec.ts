@@ -9,7 +9,7 @@ const filter = {
 const lag = { ...filter, name: 'lag' };
 
 function state(...conflicts: (typeof filter)[]): IConflictsState {
-  return { active: true, attach: null, conflicts };
+  return { active: true, attach: null, conflicts, resolved: [] };
 }
 
 function sender() {

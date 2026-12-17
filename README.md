@@ -27,7 +27,8 @@ You need both:
   attached packages export, and its packages. It shows them as soon as
   `library(conflicted)` runs, before any error. Before that, it shows what
   masks what, in place of `library()`'s text, and offers to attach
-  conflicted.
+  conflicted. Below, it lists the conflicts that are resolved, and the
+  package chosen for each.
 - **The number of conflicts** in the status bar, while there are some. A
   click opens the explorer.
 - **The choice, in place of the error**, when a cell fails on an ambiguous
@@ -49,12 +50,18 @@ console, as it runs cells, restarts, or changes.
 In the explorer and in the choice:
 
 - **Declare**, or **Use dplyr**, writes the preference in the notebook, as
-  `conflicted::conflicts_prefer(dplyr::filter)`, in a new cell above the
-  active one, or above the cell that failed, and runs that cell only. The
-  notebook keeps the choice, and runs again from the top. Only in a
-  notebook.
+  `conflicted::conflicts_prefer(dplyr::filter)`, and runs that cell only.
+  **Declare** writes it after `library(conflicted)`, or above the active
+  cell when the notebook doesn't have that line, and **Use dplyr** above the
+  cell that failed. The notebook keeps the choice, and runs again from the
+  top. Only in a notebook.
 - **Session**, or **Session only**, asks the kernel to prefer it, until it
   restarts, without changing the notebook.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/resolved-dark.png">
+  <img alt="The explorer with select() left to resolve, and filter() and lag() resolved, from dplyr. The notebook declares lag() after library(conflicted)" src="docs/resolved-light.png">
+</picture>
 
 The extension has no rules of its own: the kernel says what the conflicts
 are, and the code that declares a preference. It speaks the protocol of

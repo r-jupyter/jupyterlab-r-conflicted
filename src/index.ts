@@ -160,22 +160,44 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     const actions: IConflictActions = {
       canDeclare: () => current.id !== null && notebookOf(current.id) !== null,
-      // The declaration goes above the active cell, as the cell that failed
-      // or is about to run, and only it runs: the cells around it may have
-      // side effects.
-      declare: (kernelId, code) => {
+      // Only the new cell runs: the cells around it may have side effects.
+      declare: (kernelId, code, after) => {
         const panel = notebookOf(kernelId);
         if (!panel) {
           return;
         }
         const notebook = panel.content;
-        NotebookActions.insertAbove(notebook);
+        // Preferences go with the line that attaches conflicted, where the
+        // notebook has it: the user stays on the same cell.
+        const active = notebook.activeCell;
+        const anchor =
+          after === null
+            ? -1
+            : notebook.widgets.findIndex(
+                cell =>
+                  cell.model.type === 'code' &&
+                  cell.model.sharedModel
+                    .getSource()
+                    .split('\n')
+                    .some(line => line.trim() === after)
+              );
+        notebook.deselectAll();
+        if (anchor >= 0) {
+          notebook.activeCellIndex = anchor;
+          NotebookActions.insertBelow(notebook);
+        } else {
+          NotebookActions.insertAbove(notebook);
+        }
         const cell = notebook.activeCell;
         if (!cell || cell.model.type !== 'code') {
           return;
         }
         cell.model.sharedModel.setSource(code);
         void NotebookActions.run(notebook, panel.sessionContext);
+        if (anchor >= 0 && active) {
+          notebook.deselectAll();
+          notebook.activeCellIndex = notebook.widgets.indexOf(active);
+        }
       },
       prefer: (kernelId, name, pkg) => {
         try {

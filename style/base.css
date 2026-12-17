@@ -84,6 +84,31 @@
   margin-top: 4px;
 }
 
+.jp-r-ConflictsPanel-subtitle {
+  border-top: var(--jp-border-width) solid var(--jp-border-color2);
+  font-size: var(--jp-ui-font-size1);
+  font-weight: 600;
+  margin: 0;
+  padding: 12px 0 4px;
+}
+
+.jp-r-Resolved {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding: 4px 0;
+}
+
+.jp-r-Resolved-name {
+  font-family: var(--jp-code-font-family);
+}
+
+.jp-r-Resolved-pkg,
+.jp-r-Resolved-others {
+  color: var(--jp-ui-font-color2);
+}
+
 /*
     The choice R displays when a cell fails on an ambiguous function. It
     hides the error that follows it, in the same output area.

@@ -4,7 +4,7 @@ import { Widget } from '@lumino/widgets';
 
 import type { CurrentKernel } from './jupyterlab';
 import type { ConflictsModel } from './model';
-import type { IConflict } from './protocol';
+import type { IConflict, IResolved } from './protocol';
 
 /** What the explorer does when the user chooses a package. */
 export interface IConflictActions {
@@ -13,8 +13,11 @@ export interface IConflictActions {
    * is a notebook.
    */
   canDeclare(): boolean;
-  /** Writes the declaration in the document, and runs it. */
-  declare(kernelId: string, code: string): void;
+  /**
+   * Writes the code in the document, and runs it: after the cell that has
+   * the line `after`, or above the active cell.
+   */
+  declare(kernelId: string, code: string, after: string | null): void;
   /** Asks the kernel to prefer the package, for this session only. */
   prefer(kernelId: string, name: string, pkg: string): void;
 }
@@ -103,23 +106,59 @@ export class ConflictsPanel extends Widget {
       return;
     }
     if (state.conflicts.length === 0) {
-      node.appendChild(this._message('No conflicts.'));
-      return;
+      node.appendChild(
+        this._message(
+          state.resolved.length === 0 ? 'No conflicts.' : 'No conflicts left.'
+        )
+      );
+    } else {
+      node.appendChild(
+        this._message(
+          `${countText(state.conflicts.length)}: functions that several ` +
+            'attached packages export. Choose the one you mean.'
+        )
+      );
+      const list = element('ul', 'jp-r-ConflictsPanel-list');
+      for (const conflict of state.conflicts) {
+        list.appendChild(
+          this._conflict(
+            kernelId,
+            conflict,
+            state.attach,
+            pending.has(conflict.name)
+          )
+        );
+      }
+      node.appendChild(list);
     }
+    if (state.resolved.length > 0) {
+      this._renderResolved(state.resolved);
+    }
+  }
 
-    node.appendChild(
-      this._message(
-        `${countText(state.conflicts.length)}: functions that several ` +
-          'attached packages export. Choose the one you mean.'
-      )
+  /** The conflicts that a preference resolved, and the package it chose. */
+  private _renderResolved(resolved: IResolved[]): void {
+    this.node.appendChild(
+      element('h3', 'jp-r-ConflictsPanel-subtitle', 'Resolved')
     );
     const list = element('ul', 'jp-r-ConflictsPanel-list');
-    for (const conflict of state.conflicts) {
-      list.appendChild(
-        this._conflict(kernelId, conflict, pending.has(conflict.name))
+    for (const { name, package: pkg, others } of resolved) {
+      const item = element('li', 'jp-r-Resolved');
+      item.dataset.name = name;
+      const label = element('code', 'jp-r-Resolved-name');
+      label.append(
+        element('span', 'jp-r-Resolved-pkg', `${pkg}::`),
+        element('span', 'jp-r-Conflict-name', name)
       );
+      item.appendChild(label);
+      if (others.length > 0) {
+        item.appendChild(
+          element('span', 'jp-r-Resolved-others', `not ${others.join(', ')}`)
+        );
+      }
+      list.appendChild(item);
     }
-    node.appendChild(list);
+    this.node.appendChild(list);
   }
 
   /**
@@ -150,7 +189,7 @@ export class ConflictsPanel extends Widget {
           'Use conflicted',
           `Add ${attach} to the notebook, above the active cell, and run it`,
           !this._actions.canDeclare(),
-          () => this._actions.declare(kernelId, attach)
+          () => this._actions.declare(kernelId, attach, null)
         )
       );
       node.appendChild(row);
@@ -180,6 +219,7 @@ export class ConflictsPanel extends Widget {
   private _conflict(
     kernelId: string,
     conflict: IConflict,
+    attach: string | null,
     pending: boolean
   ): HTMLElement {
     const item = element('li', 'jp-r-Conflict');
@@ -203,11 +243,11 @@ export class ConflictsPanel extends Widget {
           'Declare',
           code === null
             ? 'The kernel did not say how to declare it'
-            : `Add ${code} to the notebook, above the active cell, and run it`,
+            : `Add ${code} to the notebook, and run it`,
           pending || code === null || !canDeclare,
           () => {
             if (code !== null) {
-              this._actions.declare(kernelId, code);
+              this._actions.declare(kernelId, code, attach);
             }
           }
         )
