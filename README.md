@@ -69,16 +69,16 @@ when it is installed, so that pages opened later get the state too.
 [examples/conflicted.ipynb](examples/conflicted.ipynb) is a tour of
 conflicts in a notebook. The preview runs it on your computer, with what is
 on this branch: the xeus-r kernel, built from source, the r-jupyter packages
-that `library(jupyter)` attaches and their extensions, jupyter.conflicted,
+that `jupyter::setup()` attaches and their extensions, jupyter.conflicted,
 and this extension, all installed inside this folder. It works on macOS
 (Apple silicon or Intel) and Linux (x86-64).
 
-jupyter.conflicted isn't one of the packages that `library(jupyter)`
-attaches, so the notebook starts as yours would:
+The notebook starts as yours would, with
+[jupyter](https://github.com/r-jupyter/jupyter), which attaches its core
+packages, and jupyter.conflicted:
 
 ```r
-library(jupyter)
-library(jupyter.conflicted)
+jupyter::setup("conflicted")
 ```
 
 To try every r-jupyter package together, see

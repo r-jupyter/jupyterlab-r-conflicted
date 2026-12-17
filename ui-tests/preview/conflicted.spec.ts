@@ -15,7 +15,7 @@ import {
 
 /**
  * examples/conflicted.ipynb on the xeus-r kernel, with the r-jupyter packages
- * that library(jupyter) attaches, their extensions, and jupyter.conflicted:
+ * that jupyter::setup() attaches, their extensions, and jupyter.conflicted:
  * what a user sees, from end to end.
  */
 
@@ -26,7 +26,10 @@ test('the example notebook', async ({ page, tmpPath }) => {
   await showPanel(page);
 
   // Loaded, but conflicted isn't attached: nothing to resolve yet.
-  await run(page, 'library(jupyter)');
+  const setup = await run(page, 'jupyter::setup(');
+  await expect(setup.locator('.r-jupyter-report')).toContainText(
+    'jupyter.conflicted'
+  );
   await expect(panel(page)).toContainText('conflicted is not attached');
   await expect(count(page)).toBeHidden();
 

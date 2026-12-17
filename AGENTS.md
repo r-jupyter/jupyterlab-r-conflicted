@@ -37,7 +37,7 @@ with the Python kernel playing the R package's part, or with R through
 
 The preview (`pixi run -e preview ...`, macOS and Linux) runs
 `examples/conflicted.ipynb` with R: xeus-r, the packages that
-`library(jupyter)` attaches, `jupyter` and their extensions, and
+`jupyter::setup()` attaches, `jupyter` and their extensions, and
 jupyter.conflicted, at the commits of `preview/pins.txt`, and the extension
 from the checkout.
 

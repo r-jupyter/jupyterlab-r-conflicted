@@ -90,7 +90,7 @@ for (const [mode, theme] of Object.entries(THEMES)) {
     await setTheme(page, theme);
     await page.addStyleTag({ content: MEDIA_STYLE });
     await showPanel(page);
-    await run(page, 'library(jupyter)');
+    await run(page, 'jupyter::setup(');
     await clearToasts(page);
 
     // What masks what, before conflicted.
