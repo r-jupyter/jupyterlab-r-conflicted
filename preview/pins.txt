@@ -1,10 +1,9 @@
 # What the preview installs around the extension, in this order, and at
 # which commit. The extension itself is this checkout.
 #
-# jupyter.conflicted isn't one of the packages that library(jupyter)
-# attaches: the preview installs those, with their extensions, so that the
-# notebook starts as a user's would, with library(jupyter) and
-# library(jupyter.conflicted).
+# The preview installs the core packages, which jupyter::setup() attaches,
+# with their extensions, and jupyter.conflicted, so that the notebook starts
+# as a user's would, with jupyter::setup("conflicted").
 #
 # Pins are commits of main branches, moved on purpose once the preview
 # passes with them.
@@ -14,7 +13,7 @@ kernel      jupyter-xeus/xeus-r                         17161d76791d1e04281ba5de
 r           r-jupyter/hera                              49055273ed41ea020e3f0f48ba59c291af709abc
 r           r-jupyter/jupyter.notifications             ce986f26862f048881968e34cab1b1c3e0983933
 r           r-jupyter/jupyter.statusbar                 eecd75f3997fa1a8cc6fcef39e6172d9d84ace62
-r           r-jupyter/jupyter                           ed15764339bd9e1708b49f745b29ed77741407c3
+r           r-jupyter/jupyter                           a7bfd627ba6d850306e4b49ac2f4312c7b9d1dcb
 r           r-jupyter/jupyter.conflicted                d056ebd4275e0bf51e24801ea554c05533596b4c
 extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
 extension   r-jupyter/jupyterlab-r-errors               6978e7b43838073c53196745b58e19c72987a77b
