@@ -49,8 +49,7 @@ from the checkout.
   JupyterLab's light and dark themes, `pixi run media`. Take them again when
   the notebook, or how conflicts look, changes.
 - Pins are commits of main branches, moved on purpose once the preview
-  passes with them. jupyter.conflicted is pinned at its pull request's
-  branch until r-jupyter/jupyter.conflicted#1 is merged.
+  passes with them.
 
 ## Invariants
 
