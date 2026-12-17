@@ -1,0 +1,156 @@
+/*
+    The conflict explorer, in the left area, and the number of conflicts, in
+    the status bar.
+
+    See the JupyterLab Developer Guide for useful CSS Patterns:
+    https://jupyterlab.readthedocs.io/en/stable/developer/css.html
+*/
+
+.jp-r-ConflictsPanel {
+  background: var(--jp-layout-color1);
+  color: var(--jp-ui-font-color1);
+  font-size: var(--jp-ui-font-size1);
+  padding: 8px 12px;
+  overflow-y: auto;
+}
+
+.jp-r-ConflictsPanel-title {
+  font-size: var(--jp-ui-font-size1);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin: 4px 0 8px;
+}
+
+.jp-r-ConflictsPanel-message {
+  color: var(--jp-ui-font-color2);
+  margin: 0 0 8px;
+}
+
+.jp-r-ConflictsPanel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jp-r-Conflict {
+  border-top: var(--jp-border-width) solid var(--jp-border-color2);
+  padding: 8px 0;
+}
+
+.jp-r-Conflict-name {
+  font-family: var(--jp-code-font-family);
+  font-weight: 600;
+}
+
+.jp-r-Conflict-package {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.jp-r-Conflict-pkg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-r-Conflict-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.jp-r-Conflict-actions .jp-Button {
+  font-size: var(--jp-ui-font-size0);
+  min-height: 0;
+  padding: 2px 8px;
+}
+
+.jp-r-ConflictsCount {
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+  cursor: pointer;
+}
+
+.jp-r-ConflictsPanel-attach {
+  margin: 0 0 8px;
+}
+
+.jp-r-Conflict-mask {
+  color: var(--jp-ui-font-color2);
+  margin-top: 4px;
+}
+
+/*
+    The choice R displays when a cell fails on an ambiguous function. It
+    hides the error that follows it, in the same output area.
+*/
+
+.jp-OutputArea.jp-r-mod-hidesError
+  > .jp-OutputArea-child:has(.jp-r-AmbiguityCard)
+  + .jp-OutputArea-child {
+  display: none;
+}
+
+.jp-r-AmbiguityCard {
+  border: var(--jp-border-width) solid var(--jp-warn-color1);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 4px 0;
+  max-width: 44em;
+  color: var(--jp-ui-font-color1);
+  font-family: var(--jp-ui-font-family);
+  font-size: var(--jp-ui-font-size1);
+}
+
+.jp-r-AmbiguityCard-title {
+  font-weight: 600;
+  font-size: var(--jp-ui-font-size2);
+  margin-bottom: 4px;
+}
+
+.jp-r-AmbiguityCard-name,
+.jp-r-AmbiguityCard-qualified {
+  font-family: var(--jp-code-font-family);
+}
+
+.jp-r-AmbiguityCard-text {
+  margin: 4px 0 8px;
+}
+
+.jp-r-AmbiguityCard-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: var(--jp-border-width) solid var(--jp-border-color2);
+}
+
+.jp-r-AmbiguityCard-description,
+.jp-r-AmbiguityCard-note {
+  color: var(--jp-ui-font-color2);
+}
+
+.jp-r-AmbiguityCard-actions,
+.jp-r-AmbiguityCard-resolved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-r-AmbiguityCard-resolved {
+  justify-content: space-between;
+}
+
+.jp-r-AmbiguityCard-toggle {
+  background: none;
+  border: none;
+  color: var(--jp-content-link-color);
+  cursor: pointer;
+  font-size: var(--jp-ui-font-size0);
+  padding: 4px 0 0;
+}
