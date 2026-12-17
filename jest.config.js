@@ -24,5 +24,11 @@ module.exports = {
   ],
   coverageReporters: ['lcov', 'text'],
   testRegex: 'src/.*/.*.spec.ts[x]?$',
+  // The sources that the preview downloads, and pixi's environments.
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '<rootDir>/.preview/',
+    '<rootDir>/.pixi/'
+  ],
   transformIgnorePatterns: [`/node_modules/(?!${esModules}).+`]
 };

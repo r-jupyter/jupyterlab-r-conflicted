@@ -5,6 +5,8 @@ const baseConfig = require('@jupyterlab/galata/lib/playwright-config');
 
 module.exports = {
   ...baseConfig,
+  // The tests of the preview, with R, are playwright.preview.config.js.
+  testDir: './tests',
   webServer: {
     command: 'jlpm start',
     url: 'http://localhost:8888/lab',

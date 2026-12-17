@@ -25,6 +25,21 @@ CONFLICTED_KERNEL=xr JUPYTER_PATH=/path/to/xeus-r/.pixi/envs/default/share/jupyt
 
 `JUPYTER_PATH` also makes the xr kernel available to `pixi run lab`.
 
+## The preview
+
+The preview runs `examples/conflicted.ipynb` on the xeus-r kernel, with the
+R packages, from end to end, on macOS or Linux:
+
+```bash
+pixi run preview        # open examples/conflicted.ipynb in JupyterLab
+pixi run preview-test   # run it with Playwright (ui-tests/preview)
+pixi run media          # take the README's screenshots, in docs/, light and dark
+```
+
+`preview/pins.txt` says which commits of xeus-r, the R packages and the
+other extensions it installs. CI runs `preview-test` (`preview.yml`) on
+main, weekly, and on demand: `gh workflow run preview.yml --ref <branch>`.
+
 ## Development install, without pixi
 
 Note: You will need Node.js to build the extension package.

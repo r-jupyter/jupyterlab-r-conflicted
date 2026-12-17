@@ -35,6 +35,23 @@ With [pixi](https://pixi.sh): `pixi run build`, `pixi run test` (Jest),
 with the Python kernel playing the R package's part, or with R through
 `CONFLICTED_KERNEL=xr` (see `CONTRIBUTING.md`). Releases: `RELEASE.md`.
 
+The preview (`pixi run -e preview ...`, macOS and Linux) runs
+`examples/conflicted.ipynb` with R: xeus-r, the packages that
+`library(jupyter)` attaches, `jupyter` and their extensions, and
+jupyter.conflicted, at the commits of `preview/pins.txt`, and the extension
+from the checkout.
+
+- `ui-tests/preview/`: the example notebook on xeus-r
+  (`playwright.preview.config.js`), `pixi run preview-test`, in
+  `preview.yml`, on main, weekly and on demand. Cells are found by how their
+  source starts: keep those starts when editing the notebook.
+- `ui-tests/preview/media.spec.ts`: the README's screenshots, in `docs/`, in
+  JupyterLab's light and dark themes, `pixi run media`. Take them again when
+  the notebook, or how conflicts look, changes.
+- Pins are commits of main branches, moved on purpose once the preview
+  passes with them. jupyter.conflicted is pinned at its pull request's
+  branch until r-jupyter/jupyter.conflicted#1 is merged.
+
 ## Invariants
 
 - The protocol is jupyter.conflicted's PROTOCOL.md: the R package defines

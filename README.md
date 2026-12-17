@@ -16,8 +16,10 @@ You need both:
 - [**jupyter.conflicted**](https://github.com/r-jupyter/jupyter.conflicted),
   the R package, where the kernel runs.
 
-![The conflict explorer, with filter() and lag() from dplyr and stats, and
-"2 conflicts" in the status bar](docs/explorer.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/explorer-dark.png">
+  <img alt="The conflict explorer, with filter() and lag() from dplyr and stats, and 2 conflicts in the status bar" src="docs/explorer-light.png">
+</picture>
 
 ## What it shows
 
@@ -37,8 +39,10 @@ You need both:
 Both the explorer and the count follow the kernel of the current notebook or
 console, as it runs cells, restarts, or changes.
 
-![The choice in place of the error, for filter() from dplyr or
-stats](docs/choice.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/choice-dark.png">
+  <img alt="The choice in place of the error, for filter() from dplyr or stats" src="docs/choice-light.png">
+</picture>
 
 ## Choosing a package
 
@@ -59,6 +63,90 @@ jupyter.conflicted's
 and announces it through
 [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
 when it is installed, so that pages opened later get the state too.
+
+## Try it: the preview
+
+[examples/conflicted.ipynb](examples/conflicted.ipynb) is a tour of
+conflicts in a notebook. The preview runs it on your computer, with what is
+on this branch: the xeus-r kernel, built from source, the r-jupyter packages
+that `library(jupyter)` attaches and their extensions, jupyter.conflicted,
+and this extension, all installed inside this folder. It works on macOS
+(Apple silicon or Intel) and Linux (x86-64).
+
+jupyter.conflicted isn't one of the packages that `library(jupyter)`
+attaches, so the notebook starts as yours would:
+
+```r
+library(jupyter)
+library(jupyter.conflicted)
+```
+
+To try every r-jupyter package together, see
+[r-jupyter/preview](https://github.com/r-jupyter/preview).
+
+### 1. Install pixi
+
+[pixi](https://pixi.sh) installs everything the preview needs: R,
+JupyterLab, compilers and Node.js. If `pixi --version` doesn't print a
+version:
+
+```bash
+curl -fsSL https://pixi.sh/install.sh | sh
+```
+
+or, with Homebrew, `brew install pixi`. Then open a new terminal, so that
+`pixi` is on your `PATH`.
+
+### 2. Get the extension
+
+```bash
+git clone https://github.com/r-jupyter/jupyterlab-r-conflicted
+cd jupyterlab-r-conflicted
+```
+
+### 3. Run it
+
+```bash
+pixi run preview
+```
+
+The first time, this takes a few minutes, mostly building xeus-r. It:
+
+1. installs R, JupyterLab and the build tools into `.pixi/`;
+2. builds xeus-r, and installs the R packages and the JupyterLab extensions
+   at the commits of [preview/pins.txt](preview/pins.txt);
+3. builds the extension from this folder, and installs it;
+4. starts JupyterLab, and opens the notebook in your browser.
+
+The next times, only the extension is built again, so that the preview
+shows your changes to it.
+
+Run the cells one by one (<kbd>Shift</kbd>+<kbd>Enter</kbd>). Before
+conflicted is attached, the explorer shows what masks what, and a
+notification says so:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/masks-dark.png">
+  <img alt="The explorer before conflicted is attached: dplyr masks filter() and lag() from stats, with a button to use conflicted, and a notification that says so" src="docs/masks-light.png">
+</picture>
+
+### 4. Stop it
+
+Press <kbd>Ctrl</kbd>+<kbd>C</kbd> twice in the terminal, or use **File >
+Shut Down** in JupyterLab.
+
+### Keep it apart
+
+The preview uses its own Jupyter settings and kernels, in `.preview/`, and
+its own R library, in `.pixi/`: it doesn't change your own R or Jupyter
+setup. Delete both folders to start again from scratch.
+
+### More
+
+```bash
+pixi run preview-test   # run the notebook with Playwright, as CI does
+pixi run media          # take the screenshots above, in docs/
+```
 
 ## Naming
 
