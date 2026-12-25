@@ -11,12 +11,13 @@
 # xeus-r and hera are released: they come from conda-forge (pixi.toml).
 #
 # kind      repository                                  commit
-r           r-jupyter/jupyter.errors                    2f264da11583e7245c37cc0c9c6f5ec79cc91506
-r           r-jupyter/jupyter.notifications             ce986f26862f048881968e34cab1b1c3e0983933
-r           r-jupyter/jupyter.statusbar                 eecd75f3997fa1a8cc6fcef39e6172d9d84ace62
-r           r-jupyter/jupyter                           8072cdbe39c54f76ad83aa1d10a6e8f552584ea1
-r           r-jupyter/jupyter.conflicted                3b00f1301e0402af8ef51a10865a46e04b4e5181
-extension   r-jupyter/jupyterlab-frontend-capabilities  b499415c3d9b55fb2977be3f7158437835f9dcca
-extension   r-jupyter/jupyterlab-r-errors               6978e7b43838073c53196745b58e19c72987a77b
-extension   r-jupyter/jupyterlab-r-notifications        66cfd3d89c682f0df0889fc9024dcb174e3f79e0
-extension   r-jupyter/jupyterlab-r-statusbar            572f43b1da59fe07822b9077a34aa9e388ae694a
+r           r-jupyter/jupyter.display                   c35ac7b24d2df76eb278b12b271b3b4d3a97203e
+r           r-jupyter/jupyter.errors                    02dc6348a8e36a490f513f8955851c75f0a6caaa
+r           r-jupyter/jupyter.notifications             f0ed84f8ee4eb4f2f9372af5b0dc0fb985fb39ff
+r           r-jupyter/jupyter.statusbar                 1ebf8af42b89e35263bf4e9c451230ae6509c03b
+r           r-jupyter/jupyter                           3efb27b032ec816642954abe1c189affb8374224
+r           r-jupyter/jupyter.conflicted                83ff1cd4a712b99c0a9905539ca159c5459281d8
+extension   r-jupyter/jupyterlab-frontend-capabilities  29dea0afeff51548f8304b3341d241de666e5561
+extension   r-jupyter/jupyterlab-r-errors               2018b2984f10e21dad704c77d2b35a0865d4d082
+extension   r-jupyter/jupyterlab-r-notifications        634856a88e11aa1c2b5a844018d2710619153c80
+extension   r-jupyter/jupyterlab-r-statusbar            68892039b698ff8bcc7a1416148f930727748bec

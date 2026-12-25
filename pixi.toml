@@ -44,8 +44,10 @@ r-hera = ">=1.0.0,<2"
 # R, and the packages that the R packages of preview/pins.txt
 # import.
 r-base = ">=4.6"
+r-base64enc = "*"
 r-cli = "*"
 r-conflicted = ">=1.2.0"
+r-htmltools = "*"
 r-jsonlite = "*"
 r-r6 = "*"
 r-rlang = "*"
