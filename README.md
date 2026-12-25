@@ -75,7 +75,7 @@ when it is installed, so that pages opened later get the state too.
 
 [examples/conflicted.ipynb](examples/conflicted.ipynb) is a tour of
 conflicts in a notebook. The preview runs it on your computer, with what is
-on this branch: the xeus-r kernel, built from source, the r-jupyter packages
+on this branch: the released xeus-r and hera, the r-jupyter packages
 that `jupyter::setup()` attaches and their extensions, jupyter.conflicted,
 and this extension, all installed inside this folder. It works on macOS
 (Apple silicon or Intel) and Linux (x86-64).
@@ -117,10 +117,10 @@ cd jupyterlab-r-conflicted
 pixi run preview
 ```
 
-The first time, this takes a few minutes, mostly building xeus-r. It:
+The first time, this takes a few minutes. It:
 
-1. installs R, JupyterLab and the build tools into `.pixi/`;
-2. builds xeus-r, and installs the R packages and the JupyterLab extensions
+1. installs R, JupyterLab, xeus-r and hera into `.pixi/`;
+2. installs the R packages and the JupyterLab extensions
    at the commits of [preview/pins.txt](preview/pins.txt);
 3. builds the extension from this folder, and installs it;
 4. starts JupyterLab, and opens the notebook in your browser.
