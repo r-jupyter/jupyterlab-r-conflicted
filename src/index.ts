@@ -15,7 +15,7 @@ import { LabIcon } from '@jupyterlab/ui-components';
 
 import { AmbiguityCard } from './ambiguity';
 import type { IOutputPlace } from './ambiguity';
-import { announceCapability } from './capabilities';
+import { CapabilityAnnouncer } from './capabilities';
 import { CurrentKernel } from './jupyterlab';
 import { ConflictsModel } from './model';
 import { ConflictsCount, ConflictsPanel } from './panel';
@@ -279,7 +279,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
     );
 
     // Kernels can tell that this frontend shows their conflicts.
-    announceCapability(app, COMM_TARGET, PROTOCOL_VERSIONS);
+    const announcer = new CapabilityAnnouncer({
+      [COMM_TARGET]: { protocols: PROTOCOL_VERSIONS }
+    });
 
     // A kernel shut down, from this page or elsewhere, takes its state.
     const kernels = app.serviceManager.kernels;
@@ -292,12 +294,15 @@ const plugin: JupyterFrontEndPlugin<void> = {
       }
     });
 
+    // The comm target first: the kernel may open a comm as soon as it hears.
+    const follow = (sessionContext: ISessionContext) => {
+      watch(sessionContext, model, registered);
+      announcer.watch(sessionContext);
+    };
     for (const tracker of [notebooks, consoles]) {
-      tracker?.forEach(widget =>
-        watch(widget.sessionContext, model, registered)
-      );
+      tracker?.forEach(widget => follow(widget.sessionContext));
       tracker?.widgetAdded.connect((_, widget) =>
-        watch(widget.sessionContext, model, registered)
+        follow(widget.sessionContext)
       );
     }
   }

@@ -23,7 +23,8 @@ through jupyterlab-r-statusbar.
 - `src/jupyterlab.ts`: the kernel of the current widget, whose conflicts
   show.
 - `src/capabilities.ts`: tells kernels that the frontend shows conflicts,
-  through jupyterlab-frontend-capabilities' command, when it is installed.
+  by the frontend capabilities protocol. The same file in all of r-jupyter's
+  extensions.
 - `src/index.ts`: the plugin; registers the comm target on the kernels of
   notebooks and consoles, forgets a kernel's state when it restarts or shuts
   down, and writes declarations in notebooks.
