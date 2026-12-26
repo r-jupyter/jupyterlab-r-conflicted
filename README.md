@@ -67,9 +67,7 @@ The extension has no rules of its own: the kernel says what the conflicts
 are, and the code that declares a preference. It speaks the protocol of
 jupyter.conflicted's
 [PROTOCOL.md](https://github.com/r-jupyter/jupyter.conflicted/blob/main/PROTOCOL.md),
-and announces it through
-[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
-when it is installed, so that pages opened later get the state too.
+and tells kernels so, so that pages opened later get the state too.
 
 ## Try it: the preview
 
