@@ -1,6 +1,6 @@
 # The tools to build, test and try the extension: pixi run <task>.
 #
-# The preview environment runs the extension with R: it builds the xeus-r
+# The preview environment runs the extension with R: it has the xeus-r
 # kernel, installs the r-jupyter R packages and JupyterLab extensions of
 # preview/pins.txt, jupyter.conflicted among them, and the extension from
 # this checkout, to try examples/conflicted.ipynb, test it with Playwright,
@@ -34,24 +34,20 @@ lab = { cmd = "jupyter lab", depends-on = ["develop"] }
 ui-test = { cmd = "jlpm install && jlpm playwright install chromium --only-shell && jlpm playwright test", cwd = "ui-tests", depends-on = ["develop"] }
 
 [feature.preview]
-# xeus-r doesn't build on Windows from here yet.
+# The preview's scripts don't run on Windows yet.
 platforms = ["linux-64", "osx-64", "osx-arm64"]
 
 [feature.preview.dependencies]
-# Building xeus-r.
-cmake = "*"
-ninja = "*"
-make = "*"
-cxx-compiler = "*"
-xeus = ">=7.0.0"
-xeus-zmq = ">=5.0.0,<6"
-nlohmann_json = "*"
-r-cpp11 = "*"
-# R, and the packages that xeus-r and the R packages of preview/pins.txt
+# The kernel, and hera, its package for R code: the released ones.
+xeus-r = ">=1.0.0,<2"
+r-hera = ">=1.0.0,<2"
+# R, and the packages that the R packages of preview/pins.txt
 # import.
-r-base = ">=4.5"
+r-base = ">=4.6"
+r-base64enc = "*"
 r-cli = "*"
 r-conflicted = ">=1.2.0"
+r-htmltools = "*"
 r-jsonlite = "*"
 r-r6 = "*"
 r-rlang = "*"
@@ -77,7 +73,7 @@ R_ENVIRON_USER = "/dev/null"
 R_PROFILE_USER = "/dev/null"
 
 [feature.preview.tasks]
-preview-setup = { cmd = "bash preview/setup.sh", description = "Build xeus-r, install the R packages and extensions of preview/pins.txt, and the extension from this checkout" }
+preview-setup = { cmd = "bash preview/setup.sh", description = "Install the R packages and extensions of preview/pins.txt, and the extension from this checkout" }
 preview = { cmd = "jupyter lab examples/conflicted.ipynb", depends-on = ["preview-setup"], description = "Open the example notebook in JupyterLab, with R" }
 preview-test = { cmd = "bash preview/test.sh", depends-on = ["preview-setup"], description = "Run the example notebook in JupyterLab, with Playwright" }
 media = { cmd = "bash preview/test.sh --grep @media", depends-on = ["preview-setup"], description = "Take the README's screenshots, in docs/" }

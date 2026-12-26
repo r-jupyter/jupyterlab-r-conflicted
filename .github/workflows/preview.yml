@@ -1,11 +1,11 @@
 name: Preview
 
-# Runs examples/conflicted.ipynb in JupyterLab with R: xeus-r built from
-# source, the r-jupyter packages and extensions at the commits of
+# Runs examples/conflicted.ipynb in JupyterLab with R: the released
+# xeus-r and hera, the r-jupyter packages and extensions at the commits of
 # preview/pins.txt, and the extension from this commit. The UI tests of
 # build.yml play R's part with Python; this checks both sides together.
 #
-# It builds xeus-r, which takes a few minutes: it runs on main, every week
+# It runs on main, every week
 # to learn when the pinned components stop working together, and on demand,
 # for a pull request's branch: gh workflow run preview.yml --ref <branch>.
 
