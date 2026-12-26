@@ -13,11 +13,10 @@
 # kind      repository                                  commit
 r           r-jupyter/jupyter.display                   c35ac7b24d2df76eb278b12b271b3b4d3a97203e
 r           r-jupyter/jupyter.errors                    02dc6348a8e36a490f513f8955851c75f0a6caaa
-r           r-jupyter/jupyter.notifications             f0ed84f8ee4eb4f2f9372af5b0dc0fb985fb39ff
-r           r-jupyter/jupyter.statusbar                 1ebf8af42b89e35263bf4e9c451230ae6509c03b
-r           r-jupyter/jupyter                           3efb27b032ec816642954abe1c189affb8374224
-r           r-jupyter/jupyter.conflicted                83ff1cd4a712b99c0a9905539ca159c5459281d8
-extension   r-jupyter/jupyterlab-frontend-capabilities  29dea0afeff51548f8304b3341d241de666e5561
-extension   r-jupyter/jupyterlab-r-errors               2018b2984f10e21dad704c77d2b35a0865d4d082
-extension   r-jupyter/jupyterlab-r-notifications        634856a88e11aa1c2b5a844018d2710619153c80
-extension   r-jupyter/jupyterlab-r-statusbar            68892039b698ff8bcc7a1416148f930727748bec
+r           r-jupyter/jupyter.notifications             987550030f324af77409947ba0d82a6287a295a2
+r           r-jupyter/jupyter.statusbar                 02c0672c4a5e80261ae574d9bf895ed32a327a2a
+r           r-jupyter/jupyter                           8c4e019832e8ee0f2eabc1c3cfeafa1a8850568c
+r           r-jupyter/jupyter.conflicted                0bbdbdcf30f7c6f71dc572e20f7624dd738bcf43
+extension   r-jupyter/jupyterlab-r-errors               f520818e2cadb5d226b5d4402c212672c5676b17
+extension   r-jupyter/jupyterlab-r-notifications        a2f62198316fdac2357fc2006e35243a5bcb9411
+extension   r-jupyter/jupyterlab-r-statusbar            4d700bfc85677588f047b701a9942fe862e3917f
