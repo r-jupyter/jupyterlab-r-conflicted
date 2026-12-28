@@ -1,22 +1,16 @@
 # What the preview installs around the extension, in this order, and at
 # which commit. The extension itself is this checkout.
 #
-# The preview installs the core packages, which jupyter::setup() attaches,
+# The preview has the core packages, which jupyter::setup() attaches,
 # with their extensions, and jupyter.conflicted, so that the notebook starts
 # as a user's would, with jupyter::setup("conflicted").
 #
 # Pins are commits of main branches, moved on purpose once the preview
 # passes with them.
 #
-# xeus-r and hera are released: they come from conda-forge (pixi.toml).
+# What is released comes from conda-forge (pixi.toml): xeus-r, hera, the
+# core packages and their extensions.
 #
 # kind      repository                                  commit
-r           r-jupyter/jupyter.display                   c35ac7b24d2df76eb278b12b271b3b4d3a97203e
-r           r-jupyter/jupyter.errors                    02dc6348a8e36a490f513f8955851c75f0a6caaa
-r           r-jupyter/jupyter.notifications             987550030f324af77409947ba0d82a6287a295a2
-r           r-jupyter/jupyter.statusbar                 02c0672c4a5e80261ae574d9bf895ed32a327a2a
 r           r-jupyter/jupyter                           8c4e019832e8ee0f2eabc1c3cfeafa1a8850568c
 r           r-jupyter/jupyter.conflicted                0bbdbdcf30f7c6f71dc572e20f7624dd738bcf43
-extension   r-jupyter/jupyterlab-r-errors               f520818e2cadb5d226b5d4402c212672c5676b17
-extension   r-jupyter/jupyterlab-r-notifications        a2f62198316fdac2357fc2006e35243a5bcb9411
-extension   r-jupyter/jupyterlab-r-statusbar            4d700bfc85677588f047b701a9942fe862e3917f

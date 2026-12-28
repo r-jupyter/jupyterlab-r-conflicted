@@ -117,9 +117,9 @@ pixi run preview
 
 The first time, this takes a few minutes. It:
 
-1. installs R, JupyterLab, xeus-r and hera into `.pixi/`;
-2. installs the R packages and the JupyterLab extensions
-   at the commits of [preview/pins.txt](preview/pins.txt);
+1. installs R, JupyterLab, xeus-r, and the R packages and JupyterLab
+   extensions that are released into `.pixi/`;
+2. installs the other R packages at the commits of [preview/pins.txt](preview/pins.txt);
 3. builds the extension from this folder, and installs it;
 4. starts JupyterLab, and opens the notebook in your browser.
 

@@ -38,9 +38,9 @@ with the Python kernel playing the R package's part, or with R through
 
 The preview (`pixi run -e preview ...`, macOS and Linux) runs
 `examples/conflicted.ipynb` with R: xeus-r, the packages that
-`jupyter::setup()` attaches, `jupyter` and their extensions, and
-jupyter.conflicted, at the commits of `preview/pins.txt`, and the extension
-from the checkout.
+`jupyter::setup()` attaches and their extensions, from conda-forge, `jupyter`
+and jupyter.conflicted, at the commits of `preview/pins.txt`, and the
+extension from the checkout.
 
 - `ui-tests/preview/`: the example notebook on xeus-r
   (`playwright.preview.config.js`), `pixi run preview-test`, in

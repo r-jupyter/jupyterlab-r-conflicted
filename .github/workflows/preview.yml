@@ -1,9 +1,9 @@
 name: Preview
 
 # Runs examples/conflicted.ipynb in JupyterLab with R: the released
-# xeus-r and hera, the r-jupyter packages and extensions at the commits of
-# preview/pins.txt, and the extension from this commit. The UI tests of
-# build.yml play R's part with Python; this checks both sides together.
+# xeus-r, hera, and r-jupyter packages and extensions, from conda-forge, the
+# unreleased ones at the commits of preview/pins.txt, and the extension from
+# this commit. The UI tests of build.yml play R's part with Python; this checks both sides together.
 #
 # It runs on main, every week
 # to learn when the pinned components stop working together, and on demand,
