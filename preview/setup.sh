@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the components of pins.txt into the preview environment, in
-# order, from their source at the pinned commit: R packages and
-# JupyterLab extensions. Then the extension from this checkout. A component already installed at its commit, with the same
+# order, from their source at the pinned commit, then the extension from
+# this checkout. A component already installed at its commit, with the same
 # R and Python, is skipped, so running it again is quick.
 set -euo pipefail
 
@@ -32,12 +32,6 @@ fetch() {
 
 install_r() {
     R CMD INSTALL "$1"
-}
-
-install_extension() {
-    # The environment has JupyterLab and the build tools: no isolated build,
-    # and no dependencies from PyPI.
-    python -m pip install --no-build-isolation --no-deps --quiet "$1"
 }
 
 grep -vE '^\s*(#|$)' "$root/preview/pins.txt" | while read -r kind repo commit; do

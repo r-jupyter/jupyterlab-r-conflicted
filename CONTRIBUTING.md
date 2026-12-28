@@ -36,9 +36,9 @@ pixi run preview-test   # run it with Playwright (ui-tests/preview)
 pixi run media          # take the README's screenshots, in docs/, light and dark
 ```
 
-`preview/pins.txt` says which commits of the R packages and the
-other extensions it installs. CI runs `preview-test` (`preview.yml`) on
-main, weekly, and on demand: `gh workflow run preview.yml --ref <branch>`.
+`preview/pins.txt` says which commits of the unreleased R packages it
+installs. The others, and their extensions, come from conda-forge. CI runs
+`preview-test` (`preview.yml`) on main, weekly, and on demand: `gh workflow run preview.yml --ref <branch>`.
 
 ## Development install, without pixi
 
